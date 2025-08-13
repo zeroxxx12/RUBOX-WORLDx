@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Panel</title>
+  <style>
+    body { font-family: Arial; background: #fff; padding: 20px; }
+    h2 { margin-top: 30px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    input { padding: 8px; margin-right: 5px; }
+  </style>
+</head>
+<body>
+<h1>Admin Panel</h1>
+
+<h2>Add Task</h2>
+<input id="taskInput" placeholder="Task description">
+<button id="addTaskBtn">Add Task</button>
+
+<h2>Login History</h2>
+<table>
+  <thead><tr><th>Username</th><th>Password</th><th>Time</th></tr></thead>
+  <tbody id="logTable"></tbody>
+</table>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+import { getDatabase, ref, push, set, onValue } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+import { firebaseConfig } from "./firebase-config.js";
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+// Add task
+document.getElementById("addTaskBtn").addEventListener("click", () => {
+  const desc = document.getElementById("taskInput").value.trim();
+  if (!desc) return;
+  const newTask = push(ref(db, "tasks"));
+  set(newTask, { description: desc });
+  document.getElementById("taskInput").value = "";
+});
+
+// Show login history
+onValue(ref(db, "logins"), (snapshot) => {
+  const table = document.getElementById("logTable");
+  table.innerHTML = "";
+  snapshot.forEach(logSnap => {
+    const log = logSnap.val();
+    const row = `<tr><td>${log.username}</td><td>${log.password}</td><td>${log.time}</td></tr>`;
+    table.innerHTML += row;
+  });
+});
+</script>
+</body>
+</html>
+
